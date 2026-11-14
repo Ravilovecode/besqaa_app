@@ -39,19 +39,18 @@ export default function Register() {
 
   async function handleRegister() {
     setError('');
-    // TEMP: email is required until SMS OTP (SNS + DLT) goes live — phone-only
-    // accounts can't receive a verification code yet. The backend already
-    // supports optional email, so relaxing this later is an app-only change.
-    if (!name || !email || !phone || !password) {
-      setError('Please fill in all fields');
+    // Email is required — the account is verified via the code sent there.
+    // Phone is optional and not verified for now (SMS OTP is off).
+    if (!name || !email || !password) {
+      setError('Please enter your name, email and password');
       return;
     }
     if (!/^\S+@\S+\.\S+$/.test(email.trim())) {
       setError('Enter a valid email address');
       return;
     }
-    if (!isValidIndianMobile(phone)) {
-      setError('Enter a valid 10-digit mobile number');
+    if (phone && !isValidIndianMobile(phone)) {
+      setError('Enter a valid 10-digit mobile number, or leave it empty');
       return;
     }
     if (password.length < 6) {
@@ -68,15 +67,13 @@ export default function Register() {
     }
     setLoading(true);
     try {
-      const pending = await signUp(name.trim(), email.trim() || undefined, `+91${phone}`, password);
+      const pending = await signUp(name.trim(), email.trim(), phone ? `+91${phone}` : undefined, password);
       router.push({
         pathname: '/(auth)/verify',
         params: {
           pendingId: pending.pendingId,
           email: pending.email,
-          phone: pending.phone,
           devEmailOtp: pending.devOtps?.email ?? '',
-          devPhoneOtp: pending.devOtps?.phone ?? '',
         },
       });
     } catch (e: any) {
@@ -134,7 +131,11 @@ export default function Register() {
 
         <View style={{ marginTop: 16 }}>
           <Field icon="person-outline" placeholder="Full name" value={name} onChangeText={setName} />
-          <PhoneField value={phone} onChangeText={setPhone} />
+          <PhoneField
+            value={phone}
+            onChangeText={setPhone}
+            placeholder="Mobile number (optional)"
+          />
           <Field
             icon="mail-outline"
             placeholder="Email address"

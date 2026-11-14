@@ -62,9 +62,7 @@ export default function Login() {
           params: {
             pendingId: e.data.pendingId,
             email: e.data.email,
-            phone: e.data.phone,
             devEmailOtp: e.data.devOtps?.email ?? '',
-            devPhoneOtp: e.data.devOtps?.phone ?? '',
           },
         });
         return;

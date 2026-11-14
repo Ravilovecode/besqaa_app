@@ -70,10 +70,10 @@ export type User = {
 export type PendingVerification = {
   requiresVerification: true;
   pendingId: string;
-  email: string; // '' for phone-only accounts
-  phone: string;
+  email: string;
+  phone: string; // '' when no phone was given
   message?: string;
-  devOtps?: { email?: string; phone: string };
+  devOtps?: { email?: string; phone?: string };
 };
 
 export type CartItem = { product: Product; quantity: number };

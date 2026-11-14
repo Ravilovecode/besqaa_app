@@ -8,8 +8,8 @@ type AuthState = {
   signIn: (email: string, password: string) => Promise<void>;
   signUp: (
     name: string,
-    email: string | undefined,
-    phone: string,
+    email: string,
+    phone: string | undefined,
     password: string
   ) => Promise<PendingVerification>;
   verifyOtp: (pendingId: string, codes: { emailOtp?: string; phoneOtp?: string }) => Promise<void>;
@@ -52,12 +52,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     setUser(res.user);
   }
 
-  // Registration no longer returns a token — the account must be verified
-  // via OTP (email or phone, either works) first. Email is optional.
-  async function signUp(name: string, email: string | undefined, phone: string, password: string) {
+  // Registration doesn't return a token — the account must first be verified
+  // via the OTP sent to the (required) email. Phone is optional.
+  async function signUp(name: string, email: string, phone: string | undefined, password: string) {
     return api.post<PendingVerification>(
       '/auth/register',
-      { name, email: email || undefined, phone, password },
+      { name, email, phone: phone || undefined, password },
       false
     );
   }
