@@ -69,7 +69,7 @@ export default function Profile() {
       contentContainerStyle={{ padding: 20, paddingTop: insets.top + 20, paddingBottom: 40 }}
     >
       <View style={styles.avatarWrap}>
-        {/* Tap the avatar to change the profile photo (uploads to S3). */}
+        {/* Tap the avatar to change the profile photo (uploads to the Besqaa server). */}
         <Pressable onPress={changePhoto} disabled={uploadingAvatar}>
           <Avatar user={user} size={110} rounded={55} />
           <View style={styles.cameraBadge}>

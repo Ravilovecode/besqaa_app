@@ -9,7 +9,7 @@ type Props = {
   rounded?: number;
 };
 
-// Profile avatar: S3 photo when set, gold initial tile otherwise.
+// Profile avatar: uploaded photo when set, gold initial tile otherwise.
 export function Avatar({ user, size = 56, rounded }: Props) {
   const radius = rounded ?? Math.round(size * 0.3);
   if (user?.avatarUrl) {
