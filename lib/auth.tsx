@@ -14,6 +14,7 @@ type AuthState = {
   ) => Promise<PendingVerification>;
   verifyOtp: (pendingId: string, codes: { emailOtp?: string; phoneOtp?: string }) => Promise<void>;
   resendOtp: (pendingId: string) => Promise<PendingVerification['devOtps']>;
+  deleteAccount: (password: string) => Promise<void>;
   signOut: () => Promise<void>;
   refresh: () => Promise<void>;
 };
@@ -84,6 +85,14 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     return res.devOtps;
   }
 
+  // Permanently deletes the account on the server (password re-confirmed),
+  // then signs out locally.
+  async function deleteAccount(password: string) {
+    await api.del('/auth/me', { password });
+    await clearToken();
+    setUser(null);
+  }
+
   async function signOut() {
     await clearToken();
     setUser(null);
@@ -100,7 +109,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   return (
     <AuthContext.Provider
-      value={{ user, loading, signIn, signUp, verifyOtp, resendOtp, signOut, refresh }}
+      value={{ user, loading, signIn, signUp, verifyOtp, resendOtp, deleteAccount, signOut, refresh }}
     >
       {children}
     </AuthContext.Provider>

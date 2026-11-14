@@ -4,6 +4,7 @@ import { useRouter } from 'expo-router';
 import Constants from 'expo-constants';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { SUPPORT_EMAIL, SUPPORT_PHONE } from '@/lib/contact';
 import { theme } from '@/lib/theme';
 
 export default function About() {
@@ -39,7 +40,8 @@ export default function About() {
         <View style={styles.card}>
           <Row label="Version" value={version} />
           <Row label="Website" value="besqaa.in" />
-          <Row label="Support" value="support@besqaa.in" last />
+          <Row label="Phone" value={SUPPORT_PHONE} />
+          <Row label="Support" value={SUPPORT_EMAIL} last />
         </View>
 
         <Text style={styles.memory}>E-Commerce Company{'\n'}In the memory of Sundaram Shyamal</Text>

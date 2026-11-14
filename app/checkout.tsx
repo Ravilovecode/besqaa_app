@@ -1,11 +1,11 @@
 import { Ionicons } from '@expo/vector-icons';
 import { Image } from 'expo-image';
-import * as ImagePicker from 'expo-image-picker';
 import { useRouter } from 'expo-router';
 import { useRef, useState } from 'react';
 import {
   ActivityIndicator,
   KeyboardAvoidingView,
+  Linking,
   Platform,
   Pressable,
   ScrollView,
@@ -24,13 +24,22 @@ import { PrimaryButton } from '@/components/besqaa/PrimaryButton';
 import { api, uploadImage } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
 import { useCart } from '@/lib/cart';
+import {
+  SUPPORT_EMAIL,
+  SUPPORT_EMAIL_URL,
+  SUPPORT_PHONE,
+  SUPPORT_PHONE_URL,
+} from '@/lib/contact';
 import { formatINR } from '@/lib/format';
+import { pickImage } from '@/lib/pickImage';
 import { lookupPincode } from '@/lib/pincode';
 import { theme } from '@/lib/theme';
 import type { Order } from '@/lib/types';
 
-// UPI handle shown for online payments — override in .env with EXPO_PUBLIC_UPI_ID.
-const UPI_ID = process.env.EXPO_PUBLIC_UPI_ID || 'besqaa@upi';
+// Official UPI handle for online payments — set EXPO_PUBLIC_UPI_ID in eas.json.
+// Until it's set, no UPI ID is shown and buyers are told to contact Besqaa for
+// payment details, so nobody pays to a placeholder handle.
+const UPI_ID = process.env.EXPO_PUBLIC_UPI_ID || '';
 
 export default function Checkout() {
   const router = useRouter();
@@ -73,18 +82,11 @@ export default function Checkout() {
 
   async function pickPaymentScreenshot() {
     setError('');
-    const result = await ImagePicker.launchImageLibraryAsync({
-      mediaTypes: ['images'],
-      quality: 0.8,
-    });
-    if (result.canceled || !result.assets?.[0]?.uri) return;
+    const uri = await pickImage({ quality: 0.8 });
+    if (!uri) return;
     setUploadingProof(true);
     try {
-      const res = await uploadImage<{ url: string }>(
-        '/upload/payment-proof',
-        'proof',
-        result.assets[0].uri
-      );
+      const res = await uploadImage<{ url: string }>('/upload/payment-proof', 'proof', uri);
       setProofUrl(res.url);
     } catch (e: any) {
       setError(e.message);
@@ -227,9 +229,25 @@ export default function Checkout() {
               <Ionicons name="qr-code-outline" size={22} color={theme.colors.gold} />
               <View style={{ flex: 1 }}>
                 <Text style={styles.upiLabel}>Pay {formatINR(summary.total)} via UPI to</Text>
-                <Text style={styles.upiId}>{UPI_ID}</Text>
+                <Text style={styles.upiId}>{UPI_ID || 'Contact Besqaa for the UPI ID'}</Text>
               </View>
             </View>
+            {!UPI_ID && (
+              <View style={styles.upiWarning}>
+                <Ionicons name="warning-outline" size={18} color={theme.colors.danger} />
+                <Text style={styles.upiWarningText}>
+                  No official UPI ID is shown in the app yet — do not pay to any other UPI ID.
+                  Contact Besqaa for payment details before paying:{'\n'}
+                  <Text style={styles.contactLink} onPress={() => Linking.openURL(SUPPORT_PHONE_URL)}>
+                    {SUPPORT_PHONE}
+                  </Text>
+                  {'  ·  '}
+                  <Text style={styles.contactLink} onPress={() => Linking.openURL(SUPPORT_EMAIL_URL)}>
+                    {SUPPORT_EMAIL}
+                  </Text>
+                </Text>
+              </View>
+            )}
             <Text style={styles.upiHint}>
               After paying, upload the payment screenshot below. Our team verifies it and
               confirms your order — you&apos;ll get an email once it&apos;s approved.
@@ -372,6 +390,16 @@ const styles = StyleSheet.create({
   upiRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   upiLabel: { color: theme.colors.textMuted, fontSize: 13 },
   upiId: { color: theme.colors.gold, fontSize: 18, fontWeight: '800', marginTop: 2 },
+  upiWarning: {
+    flexDirection: 'row',
+    gap: 10,
+    backgroundColor: theme.colors.dangerSoft,
+    borderRadius: 12,
+    padding: 12,
+    marginTop: 12,
+  },
+  upiWarningText: { flex: 1, color: theme.colors.text, fontSize: 13, lineHeight: 19 },
+  contactLink: { color: theme.colors.gold, fontWeight: '800' },
   upiHint: { color: theme.colors.textMuted, fontSize: 13, lineHeight: 19, marginTop: 12 },
   proofUploader: {
     flexDirection: 'row',

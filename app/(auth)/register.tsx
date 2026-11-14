@@ -1,6 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import { Image } from 'expo-image';
 import { Link, useRouter } from 'expo-router';
+import * as WebBrowser from 'expo-web-browser';
 import { useState } from 'react';
 import {
   KeyboardAvoidingView,
@@ -17,6 +18,7 @@ import { Field } from '@/components/besqaa/Field';
 import { PhoneField, isValidIndianMobile } from '@/components/besqaa/PhoneField';
 import { PrimaryButton } from '@/components/besqaa/PrimaryButton';
 import { useAuth } from '@/lib/auth';
+import { PRIVACY_POLICY_URL } from '@/lib/contact';
 import { theme } from '@/lib/theme';
 
 // Compact glow — the signup form needs the vertical space.
@@ -170,7 +172,12 @@ export default function Register() {
           </View>
           <Text style={styles.agreeText}>
             I agree to Besqaa&apos;s <Text style={styles.gold}>Terms</Text> &{' '}
-            <Text style={styles.gold}>Privacy Policy</Text>
+            <Text
+              style={[styles.gold, styles.link]}
+              onPress={() => WebBrowser.openBrowserAsync(PRIVACY_POLICY_URL)}
+            >
+              Privacy Policy
+            </Text>
           </Text>
         </Pressable>
 
@@ -232,6 +239,7 @@ const styles = StyleSheet.create({
   checkboxOn: { backgroundColor: theme.colors.gold },
   agreeText: { color: theme.colors.textMuted, flex: 1 },
   gold: { color: theme.colors.gold, fontWeight: '700' },
+  link: { textDecorationLine: 'underline' },
   // Sits right under the create-account button (not pinned to the screen
   // bottom) so it can never hide behind phone navigation buttons.
   footer: { flexDirection: 'row', justifyContent: 'center', marginTop: 22 },

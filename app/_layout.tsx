@@ -47,6 +47,7 @@ export default function RootLayout() {
                   <Stack.Screen name="orders" />
                   <Stack.Screen name="saved" />
                   <Stack.Screen name="about" />
+                  <Stack.Screen name="delete-account" />
                   <Stack.Screen name="settings" />
                   <Stack.Screen name="buyback" />
                 </Stack>

@@ -63,7 +63,8 @@ export const api = {
     request<T>(path, { method: 'POST', body, auth }),
   put: <T>(path: string, body?: unknown, auth = true) =>
     request<T>(path, { method: 'PUT', body, auth }),
-  del: <T>(path: string, auth = true) => request<T>(path, { method: 'DELETE', auth }),
+  del: <T>(path: string, body?: unknown, auth = true) =>
+    request<T>(path, { method: 'DELETE', body, auth }),
 };
 
 // Multipart upload of a local image (from expo-image-picker) to the backend.

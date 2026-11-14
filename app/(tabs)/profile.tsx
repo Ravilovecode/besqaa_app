@@ -1,6 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
-import * as ImagePicker from 'expo-image-picker';
 import { useRouter } from 'expo-router';
+import * as WebBrowser from 'expo-web-browser';
 import { useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -8,6 +8,8 @@ import { Avatar } from '@/components/besqaa/Avatar';
 import { ConfirmDialog } from '@/components/besqaa/ConfirmDialog';
 import { uploadImage } from '@/lib/api';
 import { useAuth } from '@/lib/auth';
+import { PRIVACY_POLICY_URL } from '@/lib/contact';
+import { pickImage } from '@/lib/pickImage';
 import { theme } from '@/lib/theme';
 import type { User } from '@/lib/types';
 
@@ -24,16 +26,11 @@ export default function Profile() {
 
   async function changePhoto() {
     setAvatarError('');
-    const result = await ImagePicker.launchImageLibraryAsync({
-      mediaTypes: ['images'],
-      allowsEditing: true,
-      aspect: [1, 1],
-      quality: 0.8,
-    });
-    if (result.canceled || !result.assets?.[0]?.uri) return;
+    const uri = await pickImage({ allowsEditing: true, aspect: [1, 1], quality: 0.8 });
+    if (!uri) return;
     setUploadingAvatar(true);
     try {
-      await uploadImage<{ user: User }>('/auth/me/avatar', 'avatar', result.assets[0].uri);
+      await uploadImage<{ user: User }>('/auth/me/avatar', 'avatar', uri);
       await refresh();
     } catch (e: any) {
       setAvatarError(e.message);
@@ -48,6 +45,11 @@ export default function Profile() {
     { icon: 'location-outline', label: 'Addresses' },
     { icon: 'card-outline', label: 'Payments & GST' },
     { icon: 'information-circle-outline', label: 'About Besqaa', onPress: () => router.push('/about') },
+    {
+      icon: 'shield-checkmark-outline',
+      label: 'Privacy policy',
+      onPress: () => WebBrowser.openBrowserAsync(PRIVACY_POLICY_URL),
+    },
   ];
 
   async function doLogout() {
@@ -108,9 +110,17 @@ export default function Profile() {
             <Ionicons name="chevron-forward" size={18} color={theme.colors.textDim} />
           </Pressable>
         ))}
-        <Pressable style={styles.menuRow} onPress={() => setConfirmLogout(true)}>
+        <Pressable
+          style={[styles.menuRow, styles.menuBorder]}
+          onPress={() => setConfirmLogout(true)}
+        >
           <Ionicons name="log-out-outline" size={22} color={theme.colors.danger} />
           <Text style={[styles.menuLabel, { color: theme.colors.danger }]}>Sign out</Text>
+          <Ionicons name="chevron-forward" size={18} color={theme.colors.textDim} />
+        </Pressable>
+        <Pressable style={styles.menuRow} onPress={() => router.push('/delete-account')}>
+          <Ionicons name="trash-outline" size={22} color={theme.colors.danger} />
+          <Text style={[styles.menuLabel, { color: theme.colors.danger }]}>Delete account</Text>
           <Ionicons name="chevron-forward" size={18} color={theme.colors.textDim} />
         </Pressable>
       </View>

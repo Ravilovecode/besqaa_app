@@ -1,6 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
 import { Image } from 'expo-image';
-import { Link, useRouter } from 'expo-router';
+import { Link, useLocalSearchParams, useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
 import {
   KeyboardAvoidingView,
@@ -31,6 +31,8 @@ export default function Login() {
   const [remember, setRemember] = useState(true);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
+  // e.g. "Your Besqaa account has been deleted." after account deletion.
+  const { notice } = useLocalSearchParams<{ notice?: string }>();
 
   // Prefill saved credentials (stored securely on-device via Keychain/Keystore).
   useEffect(() => {
@@ -115,6 +117,7 @@ export default function Login() {
         </View>
 
         {error ? <Text style={styles.error}>{error}</Text> : null}
+        {notice && !error ? <Text style={styles.notice}>{notice}</Text> : null}
 
         <View style={{ marginTop: 18 }}>
           <Field
@@ -181,6 +184,14 @@ const styles = StyleSheet.create({
   error: {
     color: theme.colors.danger,
     backgroundColor: theme.colors.dangerSoft,
+    padding: 12,
+    borderRadius: 12,
+    textAlign: 'center',
+    marginTop: 10,
+  },
+  notice: {
+    color: theme.colors.success,
+    backgroundColor: 'rgba(78,199,142,0.12)',
     padding: 12,
     borderRadius: 12,
     textAlign: 'center',
